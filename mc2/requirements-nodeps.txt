@@ -1,0 +1,11 @@
+# Torch-nahe Pakete — diese Datei NUR mit `pip install --no-deps` verwenden.
+# Grund: Fast jedes dieser Pakete "darf" torch als Dependency auflösen und ersetzt
+# dann den ROCm-Build durch einen CUDA-Build (Fehler tritt erst zur Laufzeit auf).
+# Gepinnt auf die Versionen, die auf der MI300X (gfx942) end-to-end validiert sind:
+transformers>=4.55,<4.56
+tokenizers>=0.21,<0.22
+safetensors
+qwen-vl-utils
+einops
+# Bei Bedarf ergänzen (ebenfalls --no-deps + ROCm-Check!):
+# vllm

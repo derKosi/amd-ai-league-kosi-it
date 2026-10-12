@@ -1,0 +1,22 @@
+# Ordinary pip installs — none of these depend on torch, so they cannot
+# replace the ROCm torch of the base image:
+PyMuPDF>=1.24
+python-docx>=1.1
+openpyxl>=3.1
+huggingface-hub>=0.34,<0.36
+
+# NOTE: transformers / tokenizers / safetensors / qwen-vl-utils / einops are
+# installed separately in the Dockerfile with `--no-deps`, because installing
+# them normally can let pip pull in a CUDA build of torch (see CONTRACT.md and
+# the challenge brief, "trap 2"). The Dockerfile asserts torch still ends in
+# +rocm after every install step.
+
+# transformers' small pure-python dependencies (none touch torch):
+regex
+requests
+filelock
+packaging
+pyyaml
+tqdm
+numpy
+pillow

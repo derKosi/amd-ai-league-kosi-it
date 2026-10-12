@@ -1,0 +1,12 @@
+# "Sichere" Abhängigkeiten (hängen NICHT von torch ab) — normale Installation.
+# Alles, was torch als Dependency ziehen könnte, gehört in requirements-nodeps.txt!
+pillow
+numpy
+tqdm
+PyYAML
+regex
+requests
+filelock
+packaging
+huggingface-hub>=0.34,<0.36
+psutil
