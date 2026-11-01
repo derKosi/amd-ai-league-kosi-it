@@ -1,0 +1,5 @@
+transformers>=4.55,<4.56
+tokenizers>=0.21,<0.22
+safetensors
+qwen-vl-utils
+einops

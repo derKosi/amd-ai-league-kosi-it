@@ -1,0 +1,4 @@
+requests
+beautifulsoup4
+lxml
+huggingface-hub>=0.34,<1.0
