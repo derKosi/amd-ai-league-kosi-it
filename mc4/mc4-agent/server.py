@@ -94,9 +94,62 @@ class Vlm:
 MODELS = {"vlm": None}
 
 
+class HeuristicModel:
+    """Notfall-Modus ohne Modell: beantwortet Fragen per Muster/Regex aus den Seiten.
+
+    Wird genutzt, wenn kein VLM geladen werden kann (keine Gewichte, kein Netz zum
+    Modell-Download) — besser eine belegte Extraktion als eine leere Antwort.
+    """
+
+    VERSION = re.compile(r"\b\d+\.\d+(?:\.\d+)?(?:[a-z]+\d*)?\b")
+    YEAR = re.compile(r"\b(1[6-9]\d{2}|20\d{2})\b")
+    NUMBER = re.compile(r"\b\d{1,6}(?:[.,]\d+)?\b")
+
+    def ask(self, prompt, max_new_tokens=200):
+        # prompt enthält Frage + "#url:"-Blöcke; wir arbeiten direkt auf dem Text
+        return "{}"
+
+    def answer(self, query, pages):
+        ql = query.lower()
+        pages = [p for p in pages if _relevant(p["text"], query)] or pages
+        spec = {t.lower() for t in _terms(query) if t.lower() not in GENERIC}
+        best = ("", [], 0.0)
+        if any(k in ql for k in ("version", "release", "newest", "latest")):
+            rx = self.VERSION
+        elif any(k in ql for k in ("year", "when", "wann")):
+            rx = self.YEAR
+        elif any(k in ql for k in ("how many", "how much", "number", "height", "price", "wie viel")):
+            rx = self.NUMBER
+        else:
+            rx = None
+
+        for p in pages:
+            text = p["text"]
+            if rx is not None:
+                m = rx.search(text)
+                if m:
+                    return (m.group(0), [p["url"]], 0.35)
+            # sonst: erster Satz, der ein Fragewort enthält
+            for sent in re.split(r"(?<=[.!?])\s+", text):
+                low = sent.lower()
+                if (any(w in low for w in spec) and 3 < len(sent) < 160
+                        and not low.startswith(("copyright", "privacy", "cookie"))):
+                    return (sent.strip().rstrip("."), [p["url"]], 0.2)
+        return best
+
+
 def load_models():
-    MODELS["vlm"] = FakeVlm() if FAKE else Vlm()
-    log("models ready")
+    if FAKE:
+        MODELS["vlm"] = FakeVlm()
+        log("models ready (fake)")
+        return
+    try:
+        MODELS["vlm"] = Vlm()
+        log("models ready")
+    except Exception as exc:  # noqa: BLE001
+        log("model load failed -> heuristic mode:", repr(exc)[:160])
+        MODELS["vlm"] = HeuristicModel()
+        MODELS["heuristic"] = True
 
 
 # ---------------------------------------------------------------- web
@@ -575,6 +628,11 @@ def answer_query(query):
     if not pages:
         log("no pages for:", query[:70])
         return {"ok": True, "answer": "", "citations": [], "confidence": 0.0}
+    if MODELS.get("heuristic"):
+        ans, cites, conf = MODELS["vlm"].answer(query, pages)
+        log("heuristic answer:", ans[:60], cites[:1])
+        return {"ok": True, "answer": ans, "citations": cites, "confidence": conf}
+
     raw = MODELS["vlm"].ask(build_prompt(query, pages), max_new_tokens=180)
     log("raw:", (raw or "")[:200].replace("\n", " "))
     data = parse_json(raw)
