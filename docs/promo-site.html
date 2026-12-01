@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMD AI League — RAG & OCR on ROCm · kosi-it</title>
+<meta name="description" content="Zwei Container, ein Dokumentenstapel und ein Haufen Fallen: RAG und OCR auf AMD-GPUs mit ROCm.">
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#13171c; --line:#232a33; --ink:#e8edf2; --muted:#9aa7b4;
+    --accent:#ed1c24; --accent2:#ff6b6f; --ok:#3ddc97;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:20px}
+  h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .lede{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:62ch;margin:0}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .kpi b{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em}
+  .kpi small{color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(20px,3vw,28px);margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 26px;max-width:70ch}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card p{margin:10px 0 0;color:var(--muted);font-size:14px}
+  .card .num{font-size:26px;margin:10px 0 0;letter-spacing:-.02em}
+  .card .num.ok{color:var(--ok)}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 0}
+  .node{background:#0f1419;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+  .arrow{color:var(--muted)}
+  ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  ul.clean li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+  ul.clean li b{color:var(--ink)}
+  .muted{color:var(--muted)}
+  .en{margin-top:18px;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px}
+  footer{padding:36px 0 64px;color:var(--muted);font-size:13px}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}header{padding:44px 0 32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">AMD AI League · Team kosi-it</span>
+  <h1>Zwei Container, ein Dokumentenstapel —<br><span>RAG und OCR auf ROCm</span></h1>
+  <p class="lede">Bei der AMD AI League baut man Programme, die als Container auf AMD-GPUs laufen und
+  offline funktionieren müssen. Wir haben Retrieval, OCR und Code-Reparatur gebaut — und dabei mehr
+  über Verpackung gelernt als über Modelle.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b class="ok">200/200</b><small>RAG-Sample</small></div>
+    <div class="kpi"><b class="ok">10/10</b><small>OCR-Sample</small></div>
+    <div class="kpi"><b class="ok">4/5</b><small>Code-Reparatur</small></div>
+    <div class="kpi"><b>2</b><small>public Images</small></div>
+  </div>
+</header>
+
+<section>
+  <h2>Was gebaut wurde</h2>
+  <p class="sub">Drei Aufgaben, ein Muster: ein Daemon lädt das Modell einmal, jeder Aufruf ist ein
+  dünner Client. Sonst reißt das 30-Sekunden-Budget pro Frage.</p>
+  <div class="cards">
+    <div class="card">
+      <span class="tag">Match 2 · OCR</span>
+      <h3>Text aus Bildern</h3>
+      <p>Kennzeichen, Stoppschilder, Tempolimits, Baustellenschilder — auch unscharf, dunkel, mit
+      Spiegelung. Streng normalisiert nach den Challenge-Regeln.</p>
+      <div class="num ok">10/10</div>
+    </div>
+    <div class="card">
+      <span class="tag">Match 3 · RAG</span>
+      <h3>Fragen über einen feindlichen Korpus</h3>
+      <p>PDF, Word, Excel, Logs, Code, Bilder; dazu unlesbare, verschlüsselte und unbekannte Dateien.
+      Antwort plus <em>minimale</em> Quellenliste — oder ehrliche Verweigerung.</p>
+      <div class="num ok">200/200</div>
+    </div>
+    <div class="card">
+      <span class="tag">Match 5 · Code Repair</span>
+      <h3>Patches, die Tests bestehen</h3>
+      <p>Scanner → Analyst → Fixer → Verifier. Der Verifier wendet den Patch an und lässt
+      <code>pytest</code> laufen; ohne grünen Test zählt nichts.</p>
+      <div class="num ok">4/5</div>
+    </div>
+    <div class="card">
+      <span class="tag">Match 4 · Web</span>
+      <h3>Recherche-Agent</h3>
+      <p>Ein exakter Wert plus Quell-URL, „cite-or-refuse". Gebaut und geparkt: Für Match 4 gibt es
+      bis heute keine Spezifikation und kein Eingabefeld.</p>
+      <div class="num">parked</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Wie es läuft</h2>
+  <p class="sub">Der Trick ist unspektakulär, aber entscheidend: Modell einmal laden, danach nur noch
+  kurze Funksprüche.</p>
+  <div class="flow">
+    <span class="node">Prozess pro Frage</span><span class="arrow">→</span>
+    <span class="node">Unix-Socket</span><span class="arrow">→</span>
+    <span class="node">Daemon (Qwen2.5-VL-3B + bge)</span><span class="arrow">→</span>
+    <span class="node">Retrieval &amp; Prüfung</span><span class="arrow">→</span>
+    <span class="node">JSON-Antwort</span>
+  </div>
+  <div class="en"><b>In short (EN):</b> one container per challenge on the mandated ROCm image. A
+  resident daemon keeps the model in memory; each query is a thin client call. Answers are only
+  returned when the value is literally present in the source — otherwise the system refuses.</div>
+</section>
+
+<section>
+  <h2>Was schiefging</h2>
+  <p class="sub">Die ehrliche Liste — sie erklärt mehr als jeder Erfolgsbericht.</p>
+  <ul class="clean">
+    <li><b>GPU-Absturz im Vision-Teil:</b> bf16-Faltung über den MIOpen-Pfad. Fix: Beschleunigung
+      abschalten — stabil und schneller.</li>
+    <li><b>Bibliotheksversion verfälschte Bilder still:</b> transformers 5.x las Kennzeichen als
+      „100000…". Fix: Version gepinnt, Assert auf ROCm-torch nach jedem Build.</li>
+    <li><b>Zitate sind teurer als Antworten:</b> eine Datei zu viel zitiert → null Punkte. Fix:
+      Notwendigkeitsfilter, zweiter Durchgang darf nur streichen.</li>
+    <li><b>Private Docker-Repos:</b> der erste Snapshot war für den Prüfer nicht abrufbar. Fix:
+      anonymen Pull testen, dann einreichen.</li>
+    <li><b>Kaputte Diffs:</b> das Modell zählt Zeilen falsch. Fix: eigener Konverter, der
+      Zeilennummern ignoriert — 2/5 → 4/5.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Code &amp; Links</h2>
+  <p class="sub">Alles öffentlich — Code, Dockerfiles, Tests.</p>
+  <ul class="clean">
+    <li><b>Repository:</b> <a href="https://github.com/derKosi/amd-ai-league-kosi-it">github.com/derKosi/amd-ai-league-kosi-it</a></li>
+    <li><b>Images:</b> <code>kosiit/mc2-submission:v1</code>, <code>kosiit/mc3-submission:v1</code> (public, anonym pullbar)</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Team kosi-it · Mathias Kosinski · AMD AI League 2026 · gebaut mit AMD ROCm, PyTorch,
+  Qwen2.5-VL-3B und bge-base.<br>
+  Modelle: Qwen2.5-VL-3B-Instruct (Qwen Research License, © Alibaba Cloud, „Built with Qwen"),
+  bge-base-en-v1.5 (MIT). Diese Seite dient Forschungs- und Evaluationszwecken.</p>
+</footer>
+
+</div>
+</body>
+</html>
