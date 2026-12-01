@@ -1,5 +1,7 @@
 # AMD AI League — kosi-it
 
+**Outcome, retrospektive und alle Zahlen: [FINAL-STATUS.md](FINAL-STATUS.md)** · Blog: [DE](docs/blog-de.md) / [EN](docs/blog-en.md) · One-Pager: [docs/promo-site.html](docs/promo-site.html)
+
 Solutions for the [AMD AI League](https://lablab.ai/ai-hackathons/amd-lablab-ai-academy-challenge) hackathon: two containerized AI pipelines running on AMD GPUs with ROCm.
 
 ## mc3/ — Retrieval-Augmented Generation
