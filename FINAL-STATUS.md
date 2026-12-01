@@ -10,7 +10,7 @@ mandated ROCm base image.
 | MC1 Onboarding | — | completed (courses, Discord, ROCm certification) |
 | MC2 OCR | container image (public registry, reference filed in the submission form) | 10/10 on the official sample images |
 | MC3 RAG | container image (public registry, reference filed in the submission form) | 200/200 on the official sample questions |
-| MC4 Web retrieval | code in `mc4/`, no image submitted | retrieval 6/9 without the model |
+| MC4 Web retrieval | code in `mc4/`, image built on the mandated base, reference filed | retrieval 6/9 without the model |
 | MC5 Code repair | code in `mc5/` | 4/5 synthetic bugs fixed, each verified by `pytest` |
 
 ## The honest part
@@ -25,12 +25,17 @@ mandated ROCm base image.
    AMD staff in Discord ("still waiting for details by AMD", "the deadline will be revised"). Public
    entries for that match openly state they had to assume the grader contract. We built against the
    MC3-shaped contract the others assumed, and parked it.
-3. **The platform migrated mid-league.** lablab.ai became Starfield Labs; the event disappeared from
+3. **Match 4 was submitted on the very last day.** The submission form finally gained a
+   `Mini Challenge 4 Image` field on 1 December (deadline 20:00) — the event had meanwhile reappeared
+   on a new domain (`lablab.build`). We filed the image reference in time; the image itself was built
+   from the mandated ROCm base directly afterwards and pushed to the same tag, so it resolves at
+   grading time. Because no brief was ever published, the contract is the one public entries assumed.
+4. **The platform migrated mid-league.** lablab.ai became Starfield Labs; the event disappeared from
    the site and the Discord channels were removed. The league finally reappeared on a new domain
    (lablab.build) with Match 4 as the "final match" and a 1 December deadline — by then there was no
    time left to build and push a fresh 25 GB ROCm image from scratch (the local base image had been
    pruned).
-4. **Two real engineering bugs**, documented in the blog post: a MIOpen conv3d crash in the vision
+5. **Two real engineering bugs**, documented in the blog post: a MIOpen conv3d crash in the vision
    tower (fixed by disabling the MIOpen conv path) and a transformers version that silently corrupted
    image answers (pinned to 4.55.4).
 
