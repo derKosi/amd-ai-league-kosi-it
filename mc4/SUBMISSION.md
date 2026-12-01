@@ -12,9 +12,9 @@ rechtzeitig fertig wurde.
 
 **Sofort startklar, sobald Basis vorhanden:**
 ```bash
-./build-and-push.sh                       # baut + pusht kosiit/mc4-submission:v1 (~45 Min inkl. Gewichte)
+TARGET=<registry>/<user>/<repo>:<tag> ./build-and-push.sh   # baut und pusht (~45 Min inkl. Gewichte)
 ```
-Danach nur noch `kosiit/mc4-submission:v1` ins Feld eintragen und „Update Submission".
+Danach nur noch the image reference (kept out of this repository — the rules forbid advertising it publicly) ins Feld eintragen und „Update Submission".
 
 **Was der Agent kann** (Retrieval ohne Modell: 6/9, Modell-Antworten korrekt, Verifikation greift):
 - Daemon + dünner `/app/app.py`-Client, 30-s-Budget pro Query

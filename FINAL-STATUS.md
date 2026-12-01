@@ -8,8 +8,8 @@ mandated ROCm base image.
 | Match | Artefact | Test result |
 |---|---|---|
 | MC1 Onboarding | — | completed (courses, Discord, ROCm certification) |
-| MC2 OCR | `kosiit/mc2-submission:v1` (public) | 10/10 on the official sample images |
-| MC3 RAG | `kosiit/mc3-submission:v1` (public) | 200/200 on the official sample questions |
+| MC2 OCR | container image (public registry, reference filed in the submission form) | 10/10 on the official sample images |
+| MC3 RAG | container image (public registry, reference filed in the submission form) | 200/200 on the official sample questions |
 | MC4 Web retrieval | code in `mc4/`, no image submitted | retrieval 6/9 without the model |
 | MC5 Code repair | code in `mc5/` | 4/5 synthetic bugs fixed, each verified by `pytest` |
 
